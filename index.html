@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, encouraging - a picture book you can tap
+   IDEA: a garden board game, Mitthu the parrot as the guide, Indian English piece names
+   PICTURE: the chess board itself, big, with chunky smiling pieces and gold stars
+   COLOUR and TYPE: sky blue field, black-and-white board and pieces, gold stars, coral accent; Baloo 2
+   LAYOUT: map of lessons, then one lesson screen: owl bubble, board, three big buttons */
+:root{color-scheme:light dark;--bg:light-dark(#cdeeff,#13243f);--ink:light-dark(#1f2147,#f2f4ff);--card:light-dark(#fff,#1d335a);--soft:light-dark(#4f5585,#b9c3e6);--lt:#ffffff;--dk:#111111;--sun:#ffc83d;--acc:#ff6b5b;--line:light-dark(#1f214722,#ffffff22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0;font-weight:800}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:20px max(5vw,16px) 8px;max-width:1100px;margin:auto}
+.owl{width:84px;height:84px;flex:none}
+.top h1{font-size:clamp(34px,6vw,50px)}
+.top p{margin:2px 0 0;color:var(--soft)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:18px;padding:18px max(5vw,16px) 28px;max-width:1100px;margin:auto}
+.card{background:var(--card);border-radius:24px;padding:18px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 var(--line);transition:transform .15s;min-height:220px;text-align:center}
+.card:hover:not(:disabled){transform:translateY(-4px)}
+.card .ic{width:96px;height:96px;background:#fff;border-radius:50%;display:grid;place-items:center;border:5px solid #111}
+.card .ic svg{width:78px;height:78px}
+.card h2{font-size:22px;color:var(--ink)}
+.card small{color:var(--soft);font-size:15px}
+.card:disabled{opacity:.45;cursor:not-allowed}
+.card .stars{font-size:17px;letter-spacing:0;line-height:1.2}
+.stars{color:var(--sun);font-size:22px;letter-spacing:2px;-webkit-text-stroke:1px #c98a00}
+.stars i{font-style:normal;color:var(--line);-webkit-text-stroke:0}
+.foot{max-width:1100px;margin:auto;padding:0 max(5vw,16px) 30px;color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.foot button{background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px}
+</style>
+<main id="home">
+  <header class="top">
+    <svg class="owl" viewBox="0 0 80 80" aria-hidden="true"><path d="M44 68 L60 80 L52 64Z" fill="#2f8f3a"/><ellipse cx="40" cy="50" rx="22" ry="26" fill="#3fae49"/><ellipse cx="37" cy="57" rx="13" ry="15" fill="#8fd18a"/><circle cx="40" cy="27" r="18" fill="#4cc057"/><path d="M24 38 Q40 49 56 38" fill="none" stroke="#e85d8a" stroke-width="3" stroke-linecap="round"/><path d="M50 40 Q68 52 57 70 Q47 58 50 40Z" fill="#2f8f3a"/><circle cx="45" cy="23" r="6.5" fill="#fff"/><circle cx="46" cy="23" r="3.3" fill="#2a2340"/><path d="M29 20 Q16 25 23 37 Q27 30 34 30Z" fill="#e8452c"/></svg>
+    <div><h1>Chess Garden</h1><p>Namaste! I'm Mitthu the parrot. Pick a lesson and let's learn chess together.</p></div>
+  </header>
+  <section class="map" id="map"></section>
+  <div class="foot">
+    <span>For grown-ups:</span>
+    <button id="unlock">Unlock all lessons</button>
+    <button id="reset">Reset progress</button>
+    <button id="sound">Voice: on</button>
+  </div>
+</main>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;padding:12px max(4vw,12px);max-width:900px;margin:auto}
+.bar h2{font-size:clamp(22px,4vw,30px);flex:1}
+.btn{background:var(--card);border-radius:16px;padding:8px 16px;min-height:48px;font-weight:700;box-shadow:0 4px 0 var(--line);white-space:nowrap}
+.btn.big{background:var(--acc);color:#fff;font-size:20px;padding:10px 26px;min-height:56px;box-shadow:0 5px 0 #c94a3d}
+.talk{display:flex;align-items:flex-start;gap:10px;max-width:900px;margin:0 auto;padding:0 max(4vw,12px)}
+.talk .owl{width:64px;height:64px}
+.bubble{background:var(--card);border-radius:20px;padding:12px 18px;font-size:clamp(18px,2.6vw,22px);flex:1;position:relative;min-height:64px}
+.bubble::before{content:"";position:absolute;left:-10px;top:20px;border:10px solid transparent;border-right-color:var(--card);border-left:0}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 12px 30px}
+.info{font-size:18px;color:var(--soft);display:flex;gap:18px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+<main id="lesson" class="hidden">
+  <div class="bar">
+    <button class="btn" id="back" aria-label="Back to the map">&larr; Map</button>
+    <h2 id="ltitle"></h2>
+  </div>
+  <div class="talk">
+    <svg class="owl" viewBox="0 0 80 80" aria-hidden="true"><path d="M44 68 L60 80 L52 64Z" fill="#2f8f3a"/><ellipse cx="40" cy="50" rx="22" ry="26" fill="#3fae49"/><ellipse cx="37" cy="57" rx="13" ry="15" fill="#8fd18a"/><circle cx="40" cy="27" r="18" fill="#4cc057"/><path d="M24 38 Q40 49 56 38" fill="none" stroke="#e85d8a" stroke-width="3" stroke-linecap="round"/><path d="M50 40 Q68 52 57 70 Q47 58 50 40Z" fill="#2f8f3a"/><circle cx="45" cy="23" r="6.5" fill="#fff"/><circle cx="46" cy="23" r="3.3" fill="#2a2340"/><path d="M29 20 Q16 25 23 37 Q27 30 34 30Z" fill="#e8452c"/></svg>
+    <div class="bubble" id="say" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="info" id="info"></div>
+    <div id="area"></div>
+    <div class="tools">
+      <button class="btn" id="again">Say it again</button>
+      <button class="btn" id="hint">Help me</button>
+    </div>
+  </div>
+</main>
+
+<style>
+.board{--s:min(92vw,62vh,560px);width:var(--s);height:var(--s);display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border:10px solid #8a5a35;border-radius:14px;box-shadow:0 10px 0 #5e3b21;overflow:hidden;touch-action:manipulation}
+.sq{position:relative;display:block;padding:0}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq svg{position:absolute;left:7%;top:7%;width:86%;height:86%;pointer-events:none}
+.sq .pc{left:-6%;top:-8%;width:112%;height:112%;filter:drop-shadow(0 3px 0 #0004);animation:pop .25s}
+.sq .st{left:15%;top:15%;width:70%;height:70%;animation:twinkle 1.6s ease-in-out infinite}
+.dot{position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:#00000055;pointer-events:none}
+.sq.d .dot{background:#ffffff77}
+.sq.sel{box-shadow:inset 0 0 0 6px #ffc83d}
+.sq.chk{box-shadow:inset 0 0 0 5px #ff3b30,inset 0 0 22px 8px #ff3b30bb}
+.yn{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.btn.big.alt{background:#2f9e44;box-shadow:0 5px 0 #237a34}
+.ring{position:absolute;inset:4%;border-radius:50%;border:5px solid #00000055;pointer-events:none}
+.sq.d .ring{border-color:#ffffff88}
+.sq.hint{box-shadow:inset 0 0 0 5px var(--acc);animation:glow .8s ease-in-out infinite alternate}
+.sq.ok{box-shadow:inset 0 0 0 6px #9a9a9a}
+.sq.no{animation:shake .35s}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+@keyframes twinkle{50%{transform:scale(.88) rotate(8deg)}}
+@keyframes glow{to{box-shadow:inset 0 0 0 9px var(--acc)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(92vw,560px)}
+.gal button{background:var(--card);border-radius:22px;padding:10px 6px 8px;box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;font-size:20px;font-weight:700;position:relative;min-height:44px}
+.gal button svg{width:min(22vw,120px);height:min(22vw,120px)}
+.gal button.seen::after{content:"✓";position:absolute;top:6px;right:10px;color:#2f9e44;font-size:24px}
+.gal button.no{animation:shake .35s;background:#ffd9d4}
+.gal button.ok{background:#d3f9d8}
+.gal button em{font-style:normal;font-size:15px;font-weight:500;color:var(--soft);line-height:1}
+.gal.quiz button span,.gal.quiz button em{visibility:hidden}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:5}
+.win{background:var(--card);border-radius:28px;padding:26px 28px;text-align:center;max-width:420px;width:100%;animation:pop .3s}
+.win h2{font-size:clamp(32px,6vw,44px)}
+.win .stars{font-size:52px;margin:6px 0}
+.win p{margin:0 0 16px;font-size:19px}
+.win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;z-index:6;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div class="ov hidden" id="ov">
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="wt">
+    <h2 id="wt">Hooray!</h2>
+    <div class="stars" id="wstars"></div>
+    <p id="wmsg"></p>
+    <div class="row">
+      <button class="btn" id="wmap">Map</button>
+      <button class="btn" id="wretry">Play again</button>
+      <button class="btn big" id="wnext">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const INK='#000';
+const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${INK}"/>`;
+const smile=(y)=>`<path d="M45 ${y} Q50 ${y+5} 55 ${y}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+const BASE='<rect x="24" y="76" width="52" height="12" rx="6"/>';
+const ART={
+ K:'<path d="M46 4h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/><path d="M30 56C26 38 40 30 50 30S74 38 70 56Z"/><path d="M34 56H66L70 78H30Z"/>'+BASE+'|'+eye(43,64)+eye(57,64)+smile(69),
+ Q:'<path d="M30 56L24 26L38 40L44 18L50 38L56 18L62 40L76 26L70 56Z"/><circle cx="24" cy="24" r="5"/><circle cx="44" cy="16" r="5"/><circle cx="56" cy="16" r="5"/><circle cx="76" cy="24" r="5"/><path d="M34 56H66L70 78H30Z"/>'+BASE+'|'+eye(43,64)+eye(57,64)+smile(69),
+ R:'<path d="M34 40H66L68 78H32Z"/><path d="M28 20h10v8h7v-8h10v8h7v-8h10v20H28z"/>'+BASE+'|'+eye(43,52)+eye(57,52)+smile(60),
+ B:'<circle cx="50" cy="12" r="5"/><path d="M50 18C66 30 66 46 58 56H42C34 46 34 30 50 18Z"/><path d="M42 56H58L66 78H34Z"/>'+BASE+'|<path d="M56 26L48 36" stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round"/>'+eye(44,44)+eye(56,44)+smile(48),
+ N:'<path d="M32 78C32 66 38 60 40 56C30 52 24 44 28 38L44 18L46 8L54 20C66 22 74 36 72 52C70 62 68 70 68 78Z"/>'+BASE+'|'+eye(48,32)+'<circle cx="32" cy="40" r="2.5" fill="'+INK+'"/>',
+ P:'<path d="M38 78Q42 56 44 44H56Q58 56 62 78Z"/><ellipse cx="50" cy="46" rx="12" ry="4"/><circle cx="50" cy="30" r="13"/>'+BASE+'|'+eye(45,29)+eye(55,29)+smile(34)
+};
+const piece=(t,dark)=>{let[a,b]=ART[t].split('|');if(dark)b=b.split(INK).join('#fff');return`<svg class="pc${dark?' bk':''}" viewBox="0 0 100 100" aria-hidden="true"><g fill="${dark?'#000':'#fff'}" stroke="${dark?'#fff':INK}" stroke-width="4" stroke-linejoin="round">${a}</g>${b}</svg>`};
+const STAR='<svg class="st" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62 36L94 38L69 58L78 90L50 72L22 90L31 58L6 38L38 36Z" fill="#ffc83d" stroke="#c98a00" stroke-width="5" stroke-linejoin="round"/></svg>';
+
+const NAMES={K:'King',Q:'Queen',R:'Elephant',B:'Camel',N:'Horse',P:'Soldier'};
+const ENG={K:'&nbsp;',Q:'&nbsp;',R:'also called Rook',B:'also called Bishop',N:'also called Knight',P:'also called Pawn'};
+const FACTS={
+ K:'This is the King. He is the most important piece, so we must keep him safe! He walks slowly, just one step at a time.',
+ Q:'This is the Queen. She is the strongest piece. She can go in any direction, as far as she likes!',
+ R:'This is the Elephant. It is big and strong and walks in straight lines. In some books it is called the Rook.',
+ B:'This is the Camel. It moves on slanty lines, called diagonals. In some books it is called the Bishop.',
+ N:'This is the Horse. It jumps in an L shape, even over other pieces! In some books it is called the Knight.',
+ P:'This is the Soldier. It is small but brave. Each player has eight soldiers, and they march forward. In some books it is called the Pawn.'
+};
+const ORTHO=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],ALL=ORTHO.concat(DIAG);
+const JUMPS=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
+const HOW={
+ R:'The Elephant walks in straight lines: up, down, left or right.',
+ B:'The Camel moves on slanty lines.',
+ Q:'The Queen moves in straight lines and slanty lines.',
+ K:'The King takes just one step, in any direction.',
+ N:'The Horse jumps in an L shape: two squares one way, then one square to the side.',
+ P:'The Soldier marches forward. It captures with one slanty step forward.'
+};
+const LESSONS=[
+ {id:'board',title:'The board',icon:'star',sub:'White squares and black squares'},
+ {id:'pieces',title:'Meet the pieces',icon:'N',sub:'Six friends to know'},
+ {id:'rook',title:'The Elephant',icon:'R',sub:'Straight lines',
+  intro:'This is the Elephant! It walks in straight lines: up, down, left or right, as far as it wants. Tap a grey dot to move it. Collect all the stars!',
+  levels:[{p:[7,0],s:[[7,5],[2,5]]},{p:[4,4],s:[[4,0],[0,0],[0,7]]},{p:[7,7],s:[[7,2],[3,2],[3,6],[0,6]]}]},
+ {id:'bishop',title:'The Camel',icon:'B',sub:'Slanty lines',
+  intro:'This is the Camel! It moves on slanty lines, called diagonals. Look, it always stays on the same colour square! Tap a grey dot to move. Collect the stars!',
+  levels:[{p:[7,2],s:[[5,4],[2,7]]},{p:[7,5],s:[[4,2],[2,4],[0,2]]},{p:[0,1],s:[[3,4],[6,1],[7,2],[4,5]]}]},
+ {id:'queen',title:'The Queen',icon:'Q',sub:'Every direction',
+  intro:'This is the Queen! She moves like the Elephant and the Camel together: straight lines and slanty lines. Collect all the stars!',
+  levels:[{p:[7,3],s:[[3,7],[3,0]]},{p:[4,4],s:[[1,1],[1,6],[6,6]]},{p:[0,0],s:[[7,7],[7,1],[1,1],[1,6]]}]},
+ {id:'king',title:'The King',icon:'K',sub:'One careful step',
+  intro:'This is the King! He is the most important piece, so he walks carefully: just one step, in any direction. Collect the stars!',
+  levels:[{p:[7,4],s:[[6,4],[5,5]]},{p:[7,4],s:[[5,4],[5,6],[7,6]]},{p:[4,4],s:[[3,3],[3,5],[5,5],[5,3]]}]},
+ {id:'horse',title:'The Horse',icon:'N',sub:'The L-shaped jump',
+  intro:'This is the Horse! It jumps in an L shape: two squares one way, then one square to the side. The grey dots show where it can land. Collect the stars!',
+  levels:[{p:[7,1],s:[[5,2],[3,3]]},{p:[7,6],s:[[5,5],[4,3],[2,4]]},{p:[0,0],s:[[2,1],[4,2],[6,3],[7,5]]}]},
+ {id:'soldier',title:'The Soldier',icon:'P',sub:'March forward',
+  intro:'This is the Soldier! It marches forward, one step at a time. On its very first move, it can take two big steps! Collect the stars.',
+  levels:[{p:[6,4],s:[[4,4],[3,4]]},
+   {p:[6,1],s:[[5,1],[2,1]],say:'Careful! Soldiers can never walk backwards. Should you take one step or two?'},
+   {p:[6,6],s:[[4,6],[0,6]],say:'Here is a secret: if your Soldier marches all the way to the other side, it becomes a Queen! Get to the end!'}]},
+ {id:'capture',title:'Capturing',icon:'P',dark:true,sub:'Catch the black pieces',
+  intro:'Capturing means landing on the other player\'s piece and taking it off the board. Help the Elephant capture the black Soldiers!',
+  levels:[{t:'R',p:[7,0],e:[[7,5,'P'],[3,5,'P'],[3,1,'P']]},
+   {t:'N',p:[7,1],e:[[5,2,'B'],[3,3,'N'],[4,5,'R']],say:'The Horse captures the same way it moves, with an L-shaped jump. Catch them all!'},
+   {t:'P',p:[6,2],e:[[5,3,'P'],[4,4,'N'],[3,3,'B']],say:'Soldiers are different! They walk straight forward, but they capture with a slanty step forward.'},
+   {t:'Q',p:[7,3],e:[[4,0,'R'],[4,6,'N'],[0,6,'B'],[2,2,'P']],say:'The Queen can capture in every direction, but she cannot jump over pieces. Catch them all!'}]},
+ {id:'check',title:'Check!',icon:'R',dark:true,kind:'puzzle',sub:'When the King is in danger',
+  intro:'When an enemy piece can capture the King on its next move, we say the King is in check.',
+  levels:[
+   {type:'quiz',rounds:[
+    {pos:'wK e1, bR e8',a:1,why:'The black Elephant can slide straight down to the King. That is check!'},
+    {pos:'wK e1, bR d8',a:0,why:'The black Elephant is on a different line, so it cannot reach the King. The King is safe.'},
+    {pos:'wK e1, bB a5',a:1,why:'The black Camel can slide along the slanty line to the King. That is check!'},
+    {pos:'wK e1, bN f3',a:1,why:'The black Horse can jump in an L shape right onto the King. That is check!'},
+    {pos:'wK e1, wP e2, bR e8',a:0,why:'The white Soldier is standing in the way, so the Elephant cannot reach the King. Safe!'},
+    {pos:'wK d4, bP e5',a:1,why:'Black Soldiers capture with a slanty step forward, and the King is right there. That is check!'},
+    {pos:'wK c1, bN c3',a:0,why:'Two squares straight is not an L shape, so the Horse cannot reach the King. Safe!'},
+    {pos:'wK g1, bQ a7',a:1,why:'The black Queen can zoom along the long slanty line to the King. That is check!'}]},
+   {type:'move',goal:'check',pos:'wK e1, wR a1, bK e8',say:'Now it is your turn to give check! Move the white Elephant so it attacks the black King.'},
+   {type:'move',goal:'check',pos:'wK e1, wN e4, bK e8',say:'Use the Horse to give check. Remember the L-shaped jump!'},
+   {type:'move',goal:'check',pos:'wK e1, wB f1, bK e8',say:'Use the Camel to give check. Find the slanty line to the black King!'}]},
+ {id:'escape',title:'Escape check',icon:'K',kind:'puzzle',sub:'Move, block or capture',
+  intro:'When your King is in check, you must save him straight away! There are three ways: move the King, block the attack, or capture the attacker.',
+  levels:[
+   {type:'move',goal:'escape',pos:'wK e1, bR e8, bK a8',say:'Way number one: move the King to a safe square. The red glow shows he is in danger!'},
+   {type:'move',goal:'escape',pos:'wK h1, wP g2, wP h2, wR a8, bR a1, bK h6',say:'Way number two: capture the attacker! Can one of your pieces catch the black Elephant?'},
+   {type:'move',goal:'escape',pos:'wK h1, wP g2, wP h2, wR d4, bR a1, bK h6',say:'Way number three: block! Put one of your pieces in the way, so the attacker cannot reach your King.'},
+   {type:'move',goal:'escape',pos:'wK e1, wN b1, bB b4, bK e8',say:'Now you choose! Move, block or capture: any way that keeps your King safe.'}]},
+ {id:'mate',title:'Checkmate',icon:'K',dark:true,kind:'puzzle',sub:'How to win the game',
+  intro:'Checkmate means the King is in check and has no way to escape. That is how you win a game of chess!',
+  levels:[
+   {type:'move',goal:'mate',pos:'wK g1, wR a1, bK g8, bP f7, bP g7, bP h7',say:'The black King is stuck behind his own Soldiers. Find the Elephant move that checkmates!'},
+   {type:'move',goal:'mate',pos:'wK g6, wQ a7, bK h8',say:'The white King is helping. Find a Queen move that checkmates the black King!'},
+   {type:'move',goal:'mate',pos:'wK a1, wN g5, bK h8, bR g8, bP g7, bP h7',say:'The black King has no room to move. Can the Horse jump in and checkmate?'},
+   {type:'move',goal:'mate',pos:'wK e1, wR g7, wR h1, bK a8',say:'Two Elephants work together. One is already guarding a line. Use the other one to checkmate!'}]}
+
+];
+
+/* ---------- saved progress (this browser only) ---------- */
+let st={done:{},unlock:false,mute:false};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem('chessGarden')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('chessGarden',JSON.stringify(st))}catch(e){}};
+const levelCount=L=>L.levels?L.levels.length:1;
+const lessonStars=L=>(st.done[L.id]||[]).reduce((a,b)=>a+(b||0),0);
+const complete=L=>{const d=st.done[L.id]||[];for(let i=0;i<levelCount(L);i++)if(!d[i])return false;return true};
+
+/* ---------- voice and sounds ---------- */
+let last='';
+const voice=(()=>{try{const v=speechSynthesis.getVoices();return v.find(x=>/en[-_]IN/i.test(x.lang))||v.find(x=>/veena|rishi|india/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))}catch(e){}})
+function say(t){
+  last=t;$('#say').textContent=t;
+  if(st.mute)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.92;u.pitch=1.15;const v=voice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+let ac;
+function tone(fs,dur=.12,type='sine',vol=.18){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;
+  fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.8})}catch(e){}
+}
+const sfx={cap:()=>tone([392,587,784],.1,'triangle'),move:()=>tone([520],.08,'triangle'),star:()=>tone([660,880,1320],.12),bad:()=>tone([220,180],.16,'sine',.12),ok:()=>tone([523,659,784],.13),win:()=>tone([523,659,784,1047,784,1047],.15)};
+
+/* ---------- home map ---------- */
+function home(){
+  try{speechSynthesis.cancel()}catch(e){}
+  $('#lesson').classList.add('hidden');$('#home').classList.remove('hidden');$('#ov').classList.add('hidden');
+  $('#map').innerHTML=LESSONS.map((L,i)=>{
+    const open=st.unlock||i===0||complete(LESSONS[i-1]);
+    const max=levelCount(L)*3,got=lessonStars(L);
+    const icon=L.icon==='star'?STAR.replace('class="st"',''):piece(L.icon,L.dark);
+    return`<button class="card" data-id="${L.id}" ${open?'':'disabled'} aria-label="${L.title}${open?'':', locked'}">
+      <div class="ic">${icon}</div><h2>${L.title}</h2><small>${open?L.sub:'🔒 Finish the lesson before'}</small>
+      <div class="stars">${'★'.repeat(Math.min(got,max))}<i>${'★'.repeat(Math.max(0,max-got))}</i></div></button>`}).join('');
+  $('#unlock').textContent=st.unlock?'Lock lessons in order':'Unlock all lessons';
+  $('#sound').textContent='Voice: '+(st.mute?'off':'on');
+}
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.card');if(b&&!b.disabled)open(b.dataset.id)});
+$('#unlock').onclick=()=>{st.unlock=!st.unlock;save();home()};
+let armed=false;
+$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Tap again to erase stars';setTimeout(()=>{armed=false;$('#reset').textContent='Reset progress'},3000);return}
+  st.done={};save();armed=false;$('#reset').textContent='Reset progress';home()};
+$('#sound').onclick=()=>{st.mute=!st.mute;save();home()};
+
+/* ---------- lesson shell ---------- */
+let cur=null;
+function open(id,level){
+  const L=LESSONS.find(x=>x.id===id);
+  $('#home').classList.add('hidden');$('#lesson').classList.remove('hidden');$('#ov').classList.add('hidden');
+  $('#ltitle').textContent=L.title;$('#info').textContent='';
+  if(id==='board')boardLesson(L);
+  else if(id==='pieces')piecesLesson(L);
+  else if(L.kind==='puzzle')puzzle(L,level||0);
+  else starGame(L,level||0);
+  window.scrollTo(0,0);
+}
+$('#back').onclick=home;
+$('#again').onclick=()=>say(last);
+$('#hint').onclick=()=>cur&&cur.hint&&cur.hint();
+$('#area').addEventListener('click',e=>{
+  const s=e.target.closest('[data-r]');if(s&&cur&&cur.tap)cur.tap(+s.dataset.r,+s.dataset.c,s);
+  const y=e.target.closest('[data-a]');if(y&&cur&&cur.answer){cur.answer(+y.dataset.a);return}
+  const g=e.target.closest('[data-p]');if(g&&cur&&cur.pick)cur.pick(g.dataset.p,g);
+});
+function drawBoard(cell){
+  let h='<div class="board" role="grid" aria-label="Chess board">';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=cell(r,c)||{};
+    h+=`<button class="sq ${(r+c)%2?'d':'l'}${x.cls?' '+x.cls:''}" data-r="${r}" data-c="${c}" aria-label="${x.label||((r+c)%2?'black':'white')+' square'}">${x.html||''}</button>`}
+  $('#area').innerHTML=h+'</div>';
+}
+const flash=(el,c)=>{el.classList.remove('ok','no');void el.offsetWidth;el.classList.add(c)};
+function finish(L,i,stars,msg){
+  const d=st.done[L.id]=st.done[L.id]||[];d[i]=Math.max(d[i]||0,stars);save();
+  sfx.win();confetti();
+  const lastLevel=i>=levelCount(L)-1,li=LESSONS.indexOf(L),nextL=LESSONS[li+1];
+  $('#wstars').innerHTML='★'.repeat(stars)+'<i>'+'★'.repeat(3-stars)+'</i>';
+  $('#wmsg').textContent=msg;
+  $('#wt').textContent=stars===3?'Amazing!':'Well done!';
+  $('#wnext').textContent=lastLevel?(nextL?'Next lesson':'Back to map'):'Next level';
+  $('#wnext').onclick=()=>lastLevel?(nextL?open(nextL.id):home()):open(L.id,i+1);
+  $('#wretry').onclick=()=>open(L.id,L.levels?i:0);
+  $('#ov').classList.remove('hidden');$('#wnext').focus();
+  say(msg);
+}
+$('#wmap').onclick=home;
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ff6b5b','#ffc83d','#6fbf73','#4dabf7','#b197fc'];
+  for(let i=0;i<46;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%5];d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+}
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- lesson: the board ---------- */
+function boardLesson(L){
+  const rounds=['star','light','star','dark','star','light','dark','star'];
+  let k=0,star=null,miss=0;
+  const go=()=>{
+    const t=rounds[k];$('#info').textContent=`Round ${k+1} of ${rounds.length}`;
+    if(t==='star'){do{star=[rnd(8),rnd(8)]}while(false);say(k===0?'This is the chess board. It has sixty-four squares, white ones and black ones. Can you find the star? Tap it!':'Find the star and tap it!')}
+    else{star=null;say(t==='light'?'Tap a white square!':'Now tap a black square!')}
+    drawBoard((r,c)=>star&&r===star[0]&&c===star[1]?{html:STAR,label:'star'}:null);
+  };
+  cur={
+    tap(r,c,el){
+      const t=rounds[k],light=(r+c)%2===0;
+      const right=t==='star'?(r===star[0]&&c===star[1]):(t==='light'?light:!light);
+      if(!right){miss++;sfx.bad();flash(el,'no');say(t==='star'?'Not quite! Look for the shiny star.':`That one is ${light?'white':'black'}. Try a ${t==='light'?'white':'black'} square!`);return}
+      flash(el,'ok');t==='star'?sfx.star():sfx.ok();k++;
+      if(k>=rounds.length)setTimeout(()=>finish(L,0,miss<=1?3:miss<=4?2:1,'You know the chess board! White and black squares take turns, like a pattern.'),400);
+      else setTimeout(go,550);
+    },
+    hint(){
+      const t=rounds[k];const els=[...document.querySelectorAll('.sq')].filter(e=>{const r=+e.dataset.r,c=+e.dataset.c;return t==='star'?(r===star[0]&&c===star[1]):((r+c)%2===0)===(t==='light')}).slice(0,t==='star'?1:4);
+      els.forEach(e=>e.classList.add('hint'));say(t==='star'?'Look where it is glowing!':`The glowing ones are ${t==='light'?'white':'black'} squares.`);
+    }
+  };
+  go();
+}
+
+/* ---------- lesson: meet the pieces ---------- */
+function piecesLesson(L){
+  const order=['K','Q','R','B','N','P'];const seen=new Set();let quiz=null,k=0,miss=0;
+  const gallery=()=>{
+    $('#info').textContent=`Tap each piece to meet it  (${seen.size} of 6)`;
+    $('#area').innerHTML=`<div class="gal">${order.map(t=>`<button data-p="${t}" class="${seen.has(t)?'seen':''}">${piece(t)}<span>${NAMES[t]}</span><em>${ENG[t]}</em></button>`).join('')}</div>
+      ${seen.size===6?'<p style="text-align:center"><button class="btn big" id="toQuiz">Quiz time!</button></p>':''}`;
+    const q=$('#toQuiz');if(q)q.onclick=startQuiz;
+  };
+  const startQuiz=()=>{quiz=shuffle(order);k=0;ask()};
+  const ask=()=>{
+    const t=quiz[k],opts=shuffle([t,...shuffle(order.filter(x=>x!==t)).slice(0,2)]);
+    $('#info').textContent=`Question ${k+1} of 6`;
+    $('#area').innerHTML=`<div class="gal quiz">${opts.map(o=>`<button data-p="${o}" aria-label="piece">${piece(o)}<span>${NAMES[o]}</span><em>${ENG[o]}</em></button>`).join('')}</div>`;
+    say(`Where is the ${NAMES[t]}? Tap it!`);
+  };
+  cur={
+    pick(t,el){
+      if(!quiz){seen.add(t);sfx.ok();say(FACTS[t]+(seen.size===6&&!el.classList.contains('seen')?' You met everyone! Tap Quiz time.':''));gallery();return}
+      if(t!==quiz[k]){miss++;sfx.bad();el.classList.add('no');say(`That is the ${NAMES[t]}. Try again!`);return}
+      el.classList.add('ok');el.querySelector('span').style.visibility='visible';el.querySelector('em').style.visibility='visible';sfx.star();k++;
+      if(k>=6)setTimeout(()=>finish(L,0,miss<=1?3:miss<=3?2:1,'You know all six chess pieces: King, Queen, Elephant, Camel, Horse and Soldier!'),500);
+      else setTimeout(ask,700);
+    },
+    hint(){
+      if(!quiz){const t=order.find(x=>!seen.has(x));say(t?'Tap a piece you have not met yet. The ones with a tick are done!':'Tap the Quiz time button!');return}
+      const t=quiz[k];const b=[...document.querySelectorAll('.gal button')].find(x=>x.dataset.p===t);
+      b.querySelector('span').style.visibility='visible';say(`Here is a clue: ${FACTS[t].split('.').slice(1,2).join('.')}.`);
+    }
+  };
+  say('Chess has six kinds of pieces. Tap each one to say hello!');gallery();
+}
+
+/* ---------- piece lessons: star hunts and capturing ---------- */
+const inB=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+/* T: targets [{r,c,e(enemy type or null)}]; m: bitmask of targets still on the board */
+function movesFor(t,[r,c],T,m){
+  const occ=(y,x)=>T.findIndex((q,i)=>(m>>i&1)&&q.e&&q.r===y&&q.c===x)>=0;
+  const out=[];
+  if(t==='R'||t==='B'||t==='Q'){
+    for(const[dr,dc]of t==='R'?ORTHO:t==='B'?DIAG:ALL){let y=r+dr,x=c+dc;while(inB(y,x)){out.push([y,x]);if(occ(y,x))break;y+=dr;x+=dc}}
+  }else if(t==='K'||t==='N'){
+    for(const[dr,dc]of t==='K'?ALL:JUMPS)if(inB(r+dr,c+dc))out.push([r+dr,c+dc]);
+  }else if(t==='P'){
+    if(inB(r-1,c)&&!occ(r-1,c)){out.push([r-1,c]);if(r===6&&!occ(r-2,c))out.push([r-2,c])}
+    for(const dc of[-1,1])if(inB(r-1,c+dc)&&occ(r-1,c+dc))out.push([r-1,c+dc]);
+  }
+  return out;
+}
+const afterMove=(t,n,T,m)=>{let m2=m;T.forEach((q,i)=>{if((m2>>i&1)&&q.r===n[0]&&q.c===n[1])m2&=~(1<<i)});return[m2,t==='P'&&n[0]===0?'Q':t]};
+function solve(t,pos,T,m){
+  if(!m)return 0;
+  const key=(p,mm,tt)=>p[0]*8+p[1]+'|'+mm+'|'+tt;
+  let q=[[pos,m,t,0]],seen=new Set([key(pos,m,t)]);
+  while(q.length){const[p,mm,tt,d]=q.shift();
+    for(const n of movesFor(tt,p,T,mm)){const[m2,t2]=afterMove(tt,n,T,mm);if(!m2)return d+1;const k=key(n,m2,t2);if(!seen.has(k)){seen.add(k);q.push([n,m2,t2,d+1])}}}
+  return Infinity;
+}
+function starGame(L,li){
+  const lv=L.levels[li];
+  const T=(lv.s||[]).map(([r,c])=>({r,c,e:null})).concat((lv.e||[]).map(([r,c,e])=>({r,c,e})));
+  let type=lv.t||L.icon,pos=lv.p.slice(),m=(1<<T.length)-1,moves=0,hintSq=null,busy=false,promoted=false;
+  const par=solve(type,pos,T,m);
+  const at=(r,c)=>T.findIndex((q,i)=>(m>>i&1)&&q.r===r&&q.c===c);
+  const left=()=>T.filter((q,i)=>m>>i&1);
+  const draw=()=>{
+    const ms=movesFor(type,pos,T,m),l=left(),ns=l.filter(q=>!q.e).length,ne=l.length-ns;
+    $('#info').textContent=`Level ${li+1} of ${L.levels.length}   ·   ${(lv.e||[]).length?'Pieces to capture: '+ne:'Stars left: '+ns}   ·   Moves: ${moves}`;
+    drawBoard((r,c)=>{
+      if(r===pos[0]&&c===pos[1])return{html:piece(type),label:'your '+NAMES[type]};
+      const i=at(r,c),d=ms.some(([y,x])=>y===r&&x===c),h=hintSq&&hintSq[0]===r&&hintSq[1]===c;
+      const q=i>=0?T[i]:null;
+      let html='';
+      if(q&&q.e)html=piece(q.e,true)+(d?'<span class="ring"></span>':'');
+      else if(q)html=STAR;
+      else if(d)html='<span class="dot"></span>';
+      return{html,cls:h?'hint':'',label:q?(q.e?'black '+NAMES[q.e]:'star')+(d?', you can go here':''):(d?'you can move here':undefined)};
+    });
+  };
+  const restart=msg=>{busy=true;sfx.bad();say(msg);setTimeout(()=>{if(cur===game)starGame(L,li)},3200)};
+  const game={
+    tap(r,c,el){
+      if(busy)return;
+      if(r===pos[0]&&c===pos[1]){say(HOW[type]+' Tap a grey dot to move.');return}
+      const ms=movesFor(type,pos,T,m);
+      if(!ms.some(([y,x])=>y===r&&x===c)){sfx.bad();flash(el,'no');
+        const i=at(r,c);
+        say(i>=0&&T[i].e&&type!=='N'&&type!=='K'&&type!=='P'?`Oops! Something is in the way. ${NAMES[type]}s cannot jump over pieces.`:type==='P'&&i>=0&&T[i].e&&c===pos[1]?'Soldiers cannot capture straight ahead. They capture with a slanty step!':'Oops! '+HOW[type]+' Tap one of the grey dots.');return}
+      const i=at(r,c),wasEnemy=i>=0&&T[i].e;
+      const[m2,t2]=afterMove(type,[r,c],T,m);
+      const got=m2!==m;pos=[r,c];m=m2;moves++;hintSq=null;
+      const promo=t2!==type;type=t2;if(promo)promoted=true;
+      if(promo)say('Wow! Your Soldier reached the other side and became a Queen!');
+      else if(wasEnemy){sfx.cap();say(m?['Captured!','Got it!','Well caught!','Super!'][rnd(4)]:'')}
+      else if(got){sfx.star();say(m?['Yay, a star!','Got it!','Super!','Brilliant!'][rnd(4)]:'')}
+      else sfx.move();
+      if(promo)sfx.star();
+      draw();
+      if(!m){const sc=moves<=par?3:moves<=par+2?2:1;const pre=promoted?'Your Soldier became a Queen! ':'';
+        busy=true;setTimeout(()=>finish(L,li,sc,pre+(sc===3?`You did it in just ${moves} moves! Perfect!`:`You did it in ${moves} moves! Can you do it in ${par}?`)),promo?1600:450);return}
+      if(solve(type,pos,T,m)===Infinity)restart(type==='P'?'Oh no! Soldiers can never walk backwards, so we cannot reach the rest. Let us try again!':'Oh no, we got stuck! Let us try again.');
+    },
+    hint(){
+      if(busy)return;
+      const ms=movesFor(type,pos,T,m);let best=null,bd=Infinity;
+      for(const n of ms){const[m2,t2]=afterMove(type,n,T,m);const d=m2===m?solve(t2,n,T,m2):(m2?solve(t2,n,T,m2):0);if(d<bd){bd=d;best=n}}
+      hintSq=best||ms[0];draw();
+      const i=hintSq?at(hintSq[0],hintSq[1]):-1;
+      say(i>=0?(T[i].e?'You can capture right now! Tap the glowing square.':'You can reach a star right now! Tap the glowing square.'):'Move to the glowing square. That is a good next step!');
+    }
+  };
+  cur=game;busy=false;
+  draw();say(li===0?L.intro:(lv.say||`Level ${li+1}! Collect all the stars in as few moves as you can.`));
+}
+
+/* ---------- phase 3: a small rules engine (no castling or en passant needed here) ---------- */
+const sqi=s=>(8-+s[1])*8+(s.charCodeAt(0)-97);
+function parsePos(str){const B={};str.split(',').forEach(x=>{const[p,s]=x.trim().split(' ');B[sqi(s)]={col:p[0],t:p[1]}});return B}
+function pseudo(B,f){
+  const pc=B[f],r=f>>3,c=f&7,out=[];
+  const can=(y,x)=>inB(y,x)&&(!B[y*8+x]||B[y*8+x].col!==pc.col);
+  if(pc.t==='R'||pc.t==='B'||pc.t==='Q'){
+    for(const[dr,dc]of pc.t==='R'?ORTHO:pc.t==='B'?DIAG:ALL){let y=r+dr,x=c+dc;while(inB(y,x)){const k=y*8+x;if(!B[k])out.push(k);else{if(B[k].col!==pc.col)out.push(k);break}y+=dr;x+=dc}}
+  }else if(pc.t==='K'||pc.t==='N'){
+    for(const[dr,dc]of pc.t==='K'?ALL:JUMPS)if(can(r+dr,c+dc))out.push((r+dr)*8+c+dc);
+  }else{
+    const d=pc.col==='w'?-1:1,start=pc.col==='w'?6:1;
+    if(inB(r+d,c)&&!B[(r+d)*8+c]){out.push((r+d)*8+c);if(r===start&&!B[(r+2*d)*8+c])out.push((r+2*d)*8+c)}
+    for(const dc of[-1,1]){const y=r+d,x=c+dc;if(inB(y,x)&&B[y*8+x]&&B[y*8+x].col!==pc.col)out.push(y*8+x)}
+  }
+  return out;
+}
+function attackers(B,k,by){
+  const out=[];
+  for(const f in B){const pc=B[f];if(pc.col!==by)continue;const i=+f;
+    if(pc.t==='P'){const d=by==='w'?-1:1;if((i>>3)+d===(k>>3)&&Math.abs((i&7)-(k&7))===1)out.push(i)}
+    else{const t=B[k];const tmp=Object.assign({},B);tmp[k]={col:by==='w'?'b':'w',t:'X'};if(pseudo(tmp,i).includes(k))out.push(i);void t}}
+  return out;
+}
+const kingOf=(B,col)=>+Object.keys(B).find(f=>B[f].col===col&&B[f].t==='K');
+const inCheck=(B,col)=>attackers(B,kingOf(B,col),col==='w'?'b':'w').length>0;
+function doMove(B,f,t){const n=Object.assign({},B);n[t]=n[f];delete n[f];if(n[t].t==='P'&&((t>>3)===0||(t>>3)===7))n[t]={col:n[t].col,t:'Q'};return n}
+const legalFrom=(B,f)=>pseudo(B,f).filter(t=>!inCheck(doMove(B,f,t),B[f].col));
+const allLegal=(B,col)=>Object.keys(B).filter(f=>B[f].col===col).flatMap(f=>legalFrom(B,+f).map(t=>[+f,t]));
+const isMate=(B,col)=>inCheck(B,col)&&allLegal(B,col).length===0;
+const GOAL={check:B=>inCheck(B,'b'),escape:B=>!inCheck(B,'w'),mate:B=>isMate(B,'b')};
+
+function drawPos(B,extra){
+  drawBoard((r,c)=>{const k=r*8+c,pc=B[k],x=extra(k)||{};
+    let html=pc?piece(pc.t,pc.col==='b'):'';if(x.dot)html+=pc?'<span class="ring"></span>':'<span class="dot"></span>';
+    return{html,cls:x.cls||'',label:pc?(pc.col==='w'?'white ':'black ')+NAMES[pc.t]+(x.dot?', you can capture it':''):(x.dot?'you can move here':undefined)}});
+}
+function puzzle(L,li){
+  const lv=L.levels[li];
+  return lv.type==='quiz'?quizLevel(L,li,lv):moveLevel(L,li,lv);
+}
+function quizLevel(L,li,lv){
+  let k=0,miss=0,B,locked=false,shown=[];
+  const draw=()=>{
+    const wk=kingOf(B,'w');
+    drawPos(B,i=>({cls:(shown.includes(i)?'hint ':'')+(i===wk&&shown.length?'chk':'')}));
+    $('#area').insertAdjacentHTML('beforeend','<div class="yn"><button class="btn big" data-a="1">Yes, check!</button><button class="btn big alt" data-a="0">No, safe</button></div>');
+    $('#info').textContent=`Level ${li+1} of ${L.levels.length}   ·   Question ${k+1} of ${lv.rounds.length}`;
+  };
+  const ask=first=>{B=parsePos(lv.rounds[k].pos);shown=[];locked=false;draw();
+    say((first?L.intro+' ':'')+'Is the white King in check? Tap yes or no.')};
+  const game={
+    answer(a){
+      if(locked)return;const q=lv.rounds[k];
+      shown=attackers(B,kingOf(B,'w'),'b');
+      if(a!==q.a){miss++;sfx.bad();draw();say('Let us look again. '+q.why);return}
+      locked=true;sfx.ok();draw();say((a?'Yes! ':'Right! ')+q.why);
+      setTimeout(()=>{if(cur!==game)return;k++;
+        if(k>=lv.rounds.length)finish(L,li,miss<=1?3:miss<=3?2:1,'You can spot check! A King is in check when an enemy piece can reach him in one move.');
+        else ask(false)},Math.max(3200,q.why.length*70));
+    },
+    tap(){say('Look at each black piece. Can it reach the white King in one move? Then tap yes or no.')},
+    hint(){say('Look at each black piece. Can it reach the white King in one move? Then tap yes or no.')}
+  };
+  cur=game;ask(li===0);
+}
+function moveLevel(L,li,lv){
+  let B=parsePos(lv.pos),sel=null,busy=false,tries=0,hintStage=0;
+  const goal=GOAL[lv.goal];
+  const sols=allLegal(B,'w').filter(([f,t])=>goal(doMove(B,f,t)));
+  const draw=()=>{
+    const wk=kingOf(B,'w'),bk=kingOf(B,'b'),chkW=inCheck(B,'w'),chkB=inCheck(B,'b');
+    const dots=sel!==null?legalFrom(B,sel):[];const s=sols[0];
+    drawPos(B,i=>{let cls='';
+      if(i===sel)cls+='sel ';
+      if((i===wk&&chkW)||(i===bk&&chkB))cls+='chk ';
+      if(s&&((hintStage>=1&&i===s[0])||(hintStage>=2&&i===s[1])))cls+='hint';
+      return{cls,dot:dots.includes(i)}});
+    $('#info').textContent=`Level ${li+1} of ${L.levels.length}${lv.goal==='mate'?'   ·   Mate in one move':''}`;
+  };
+  const wrong=(msg,f,t)=>{busy=true;tries++;sfx.bad();const keep=B;B=doMove(B,f,t);sel=null;draw();say(msg);
+    setTimeout(()=>{if(cur!==game)return;B=keep;busy=false;draw()},2600)};
+  const game={
+    tap(r,c,el){
+      if(busy)return;const k=r*8+c,pc=B[k];
+      if(pc&&pc.col==='w'){
+        if(!legalFrom(B,k).length){sfx.bad();flash(el,'no');say(lv.goal==='escape'?`The ${NAMES[pc.t]} cannot help the King right now. Try another piece.`:`The ${NAMES[pc.t]} has no moves right now. Try another piece.`);return}
+        sel=k;sfx.move();draw();say(`${HOW[pc.t]} Now tap where it should go.`);return}
+      if(sel===null){sfx.bad();flash(el,'no');say(pc?'That is a black piece. You play with the white pieces! Tap one of yours first.':'Tap one of your white pieces first.');return}
+      if(!legalFrom(B,sel).includes(k)){sfx.bad();flash(el,'no');
+        say(pseudo(B,sel).includes(k)?'Not there! Your King would still be in danger.':'It cannot go there. Tap one of the grey dots.');return}
+      const nb=doMove(B,sel,k);
+      if(goal(nb)){busy=true;B=nb;sel=null;sfx.win();draw();
+        const sc=tries+hintStage===0?3:tries+hintStage<=2?2:1;
+        const msg=lv.goal==='mate'?'Checkmate! The black King is trapped. You win!':lv.goal==='check'?'Check! Your piece is attacking the black King.':'Phew! Your King is safe now.';
+        setTimeout(()=>finish(L,li,sc,msg+(lv.done?' '+lv.done:'')),900);return}
+      if(lv.goal==='mate')wrong(inCheck(nb,'b')?'That is check, but the black King can still escape. Look for checkmate!':'Not quite. Find the move that traps the black King!',sel,k);
+      else wrong('That move does not attack the black King. Try again!',sel,k);
+    },
+    hint(){
+      if(busy||!sols.length)return;hintStage=Math.min(2,hintStage+1);sel=null;draw();
+      const pc=B[sols[0][0]];
+      say(hintStage===1?`Try moving the glowing ${NAMES[pc.t]}.`:`Move the ${NAMES[pc.t]} to the other glowing square.`);
+    }
+  };
+  cur=game;draw();say((li===0?L.intro+' ':'')+lv.say);
+}
+
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+home();
+}
+</script>
+</body>
+</html>
