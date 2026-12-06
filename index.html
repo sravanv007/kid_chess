@@ -30,7 +30,15 @@ h1,h2{line-height:1.05;text-wrap:balance;margin:0;font-weight:800}
 .owl{width:84px;height:84px;flex:none}
 .top h1{font-size:clamp(34px,6vw,50px)}
 .top p{margin:2px 0 0;color:var(--soft)}
-.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:18px;padding:18px max(5vw,16px) 28px;max-width:1100px;margin:auto}
+.map{padding:4px max(5vw,16px) 28px;max-width:1100px;margin:auto}
+.map h3{font-size:24px;margin:22px 0 10px;font-weight:800}
+.map .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:18px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;padding:6px max(5vw,16px) 0;max-width:1100px;margin:auto;align-items:center}
+.badges>span{font-weight:700;margin-right:4px}
+.bdg{width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid #c9ced8;display:grid;place-items:center;position:relative}
+.bdg svg{width:46px;height:46px}
+.bdg.on{border-color:#ffc83d;box-shadow:0 0 0 4px #ffc83d55}
+.bdg:not(.on) svg{opacity:.25}
 .card{background:var(--card);border-radius:24px;padding:18px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 var(--line);transition:transform .15s;min-height:220px;text-align:center}
 .card:hover:not(:disabled){transform:translateY(-4px)}
 .card .ic{width:96px;height:96px;background:#fff;border-radius:50%;display:grid;place-items:center;border:5px solid #111}
@@ -38,7 +46,7 @@ h1,h2{line-height:1.05;text-wrap:balance;margin:0;font-weight:800}
 .card h2{font-size:22px;color:var(--ink)}
 .card small{color:var(--soft);font-size:15px}
 .card:disabled{opacity:.45;cursor:not-allowed}
-.card .stars{font-size:17px;letter-spacing:0;line-height:1.2}
+.card .stars{font-size:15px;letter-spacing:0;line-height:1.2}
 .stars{color:var(--sun);font-size:22px;letter-spacing:2px;-webkit-text-stroke:1px #c98a00}
 .stars i{font-style:normal;color:var(--line);-webkit-text-stroke:0}
 .foot{max-width:1100px;margin:auto;padding:0 max(5vw,16px) 30px;color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -49,13 +57,36 @@ h1,h2{line-height:1.05;text-wrap:balance;margin:0;font-weight:800}
     <svg class="owl" viewBox="0 0 80 80" aria-hidden="true"><path d="M44 68 L60 80 L52 64Z" fill="#2f8f3a"/><ellipse cx="40" cy="50" rx="22" ry="26" fill="#3fae49"/><ellipse cx="37" cy="57" rx="13" ry="15" fill="#8fd18a"/><circle cx="40" cy="27" r="18" fill="#4cc057"/><path d="M24 38 Q40 49 56 38" fill="none" stroke="#e85d8a" stroke-width="3" stroke-linecap="round"/><path d="M50 40 Q68 52 57 70 Q47 58 50 40Z" fill="#2f8f3a"/><circle cx="45" cy="23" r="6.5" fill="#fff"/><circle cx="46" cy="23" r="3.3" fill="#2a2340"/><path d="M29 20 Q16 25 23 37 Q27 30 34 30Z" fill="#e8452c"/></svg>
     <div><h1>Chess Garden</h1><p>Namaste! I'm Mitthu the parrot. Pick a lesson and let's learn chess together.</p></div>
   </header>
+  <section class="badges" id="badges" aria-label="My badges"></section>
   <section class="map" id="map"></section>
   <div class="foot">
     <span>For grown-ups:</span>
+    <button id="report">Progress report</button>
     <button id="unlock">Unlock all lessons</button>
     <button id="reset">Reset progress</button>
     <button id="sound">Voice: on</button>
   </div>
+</main>
+
+<style>
+.rep{max-width:900px;margin:auto;padding:4px max(4vw,12px) 40px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--card);border-radius:18px;padding:14px 16px}
+.tile b{display:block;font-size:32px;line-height:1.1;font-weight:800}
+.tile span{color:var(--soft);font-size:15px}
+.rep h3{font-size:22px;margin:22px 0 8px}
+.rep table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;font-size:16px}
+.rep th,.rep td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.rep th{font-size:14px;color:var(--soft);font-weight:700}
+.rep td.n{text-align:right;white-space:nowrap}
+.rep .lvl{color:var(--sun);-webkit-text-stroke:1px #c98a00;white-space:nowrap}
+.rep .lvl i{font-style:normal;color:var(--line);-webkit-text-stroke:0}
+.rep ul{background:var(--card);border-radius:18px;margin:0;padding:12px 16px 12px 34px}
+.rep p.note{color:var(--soft);font-size:15px}
+</style>
+<main id="parent" class="hidden">
+  <div class="bar"><button class="btn" id="pback">&larr; Map</button><h2>Progress report</h2></div>
+  <div class="rep" id="rep"></div>
 </main>
 
 <style>
@@ -100,6 +131,9 @@ h1,h2{line-height:1.05;text-wrap:balance;margin:0;font-weight:800}
 .dot{position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:#00000055;pointer-events:none}
 .sq.d .dot{background:#ffffff77}
 .sq.sel{box-shadow:inset 0 0 0 6px #ffc83d}
+.sq.d .pc.bk{background:radial-gradient(circle at 50% 58%,#fff 0 40%,transparent 41%)}
+.sq.last::before{content:"";position:absolute;inset:0;background:#ff2d5540;box-shadow:inset 0 0 0 5px #ff2d55;pointer-events:none}
+.btn:disabled{opacity:.45;cursor:default}
 .sq.chk{box-shadow:inset 0 0 0 5px #ff3b30,inset 0 0 22px 8px #ff3b30bb}
 .yn{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 .btn.big.alt{background:#2f9e44;box-shadow:0 5px 0 #237a34}
@@ -240,12 +274,96 @@ const LESSONS=[
    {type:'move',goal:'mate',pos:'wK g1, wR a1, bK g8, bP f7, bP g7, bP h7',say:'The black King is stuck behind his own Soldiers. Find the Elephant move that checkmates!'},
    {type:'move',goal:'mate',pos:'wK g6, wQ a7, bK h8',say:'The white King is helping. Find a Queen move that checkmates the black King!'},
    {type:'move',goal:'mate',pos:'wK a1, wN g5, bK h8, bR g8, bP g7, bP h7',say:'The black King has no room to move. Can the Horse jump in and checkmate?'},
-   {type:'move',goal:'mate',pos:'wK e1, wR g7, wR h1, bK a8',say:'Two Elephants work together. One is already guarding a line. Use the other one to checkmate!'}]}
+   {type:'move',goal:'mate',pos:'wK e1, wR g7, wR h1, bK a8',say:'Two Elephants work together. One is already guarding a line. Use the other one to checkmate!'}]},
+ {id:'castle',title:'Castling',icon:'R',kind:'puzzle',sub:'A special move for King safety',
+  intro:'Castling is a special move to keep the King safe. The King jumps two squares toward an Elephant, and the Elephant hops over to the other side of the King. You can only castle if the King and that Elephant have not moved yet.',
+  levels:[
+   {type:'move',goal:'castle',pos:'wK e1, wR h1, wP f2, wP g2, wP h2, bK e8',say:'Tap the King, then tap the square two steps toward the Elephant on the right.'},
+   {type:'move',goal:'castle',pos:'wK e1, wR a1, wP a2, wP b2, wP c2, bK e8',say:'You can castle the long way too! This time, jump the King two steps toward the Elephant on the left.'},
+   {type:'quiz',q:'Can white castle to the right side?',yes:'Yes, castle!',no:'No, not now',done:'You know the castling rules! No pieces in the way, and the King must not be in check, walk through check, or land in check.',
+    rounds:[
+     {pos:'wK e1, wR h1, bK e8',a:1,why:'Nothing is in the way, and no black piece attacks the King or the squares he jumps over.',hl:['f1','g1']},
+     {pos:'wK e1, wR h1, wN g1, bK e8',a:0,why:'The white Horse is standing in the way. The squares between the King and the Elephant must be empty.',hl:['g1']},
+     {pos:'wK e1, wR h1, bR e8, bK a8',a:0,why:'The King is in check from the black Elephant. You cannot castle to get out of check.',hl:['e8'],chk:'e1'},
+     {pos:'wK e1, wR h1, bB c4, bK e8',a:0,why:'The black Camel attacks the square the King must walk across. The King cannot walk through danger.',hl:['c4','f1']},
+     {pos:'wK e1, wR h1, bR g8, bK a8',a:0,why:'The black Elephant attacks the square where the King would land. The King cannot castle into check.',hl:['g8','g1']},
+     {pos:'wK e1, wR h1, bR a2, bK a8',a:1,why:'The black Elephant is guarding a different row, so the King is safe. Castling is allowed!',hl:['f1','g1']}]}]},
+ {id:'enpassant',title:'En passant',icon:'P',kind:'puzzle',sub:'The sneaky Soldier capture',
+  intro:'Here is a special Soldier capture called en passant. If a black Soldier jumps two squares and lands right beside your Soldier, you can capture it as if it had moved only one square. But only on your very next move!',
+  levels:[
+   {type:'move',goal:'ep',pos:'wK e1, wP e5, bP d5, bK e8',ep:'d6',last:['d7','d5'],say:'The black Soldier just jumped two squares, from the shaded square. Capture it en passant: move your Soldier diagonally behind it.'},
+   {type:'move',goal:'ep',pos:'wK g1, wP c5, wP g2, wP h2, bP b5, bP g7, bK g8',ep:'b6',last:['b7','b5'],say:'It happened again! The black Soldier jumped past your Soldier. Catch it en passant!'}]},
+ {id:'stalemate',title:'Stalemate',icon:'K',dark:true,kind:'puzzle',sub:'When nobody wins',
+  intro:'Stalemate happens when a player is not in check, but has no move they are allowed to make. Then the game is a draw, and nobody wins.',
+  levels:[
+   {type:'quiz',q:'Black has to move. Is it checkmate or stalemate?',yes:'Checkmate',no:'Stalemate',done:'Great! In checkmate the King is in check. In stalemate he is not in check, but he cannot move anywhere.',
+    rounds:[
+     {pos:'wK f7, wQ g7, bK h8',a:1,why:'The black King is in check from the Queen, and he has no safe square. Checkmate!',hl:['g7'],chk:'h8'},
+     {pos:'wK f7, wQ g6, bK h8',a:0,why:'The black King is not in check, but every square around him is attacked. Stalemate, so it is a draw.',hl:['g8','g7','h7']},
+     {pos:'wK b6, wQ c7, bK a8',a:0,why:'The black King is not in check, but he cannot move anywhere safe. Stalemate!',hl:['a7','b7','b8']},
+     {pos:'wK b6, wQ b7, bK a8',a:1,why:'The Queen attacks the King, and the white King protects her. Checkmate!',hl:['b7'],chk:'a8'},
+     {pos:'wK e6, wP e7, bK e8',a:0,why:'The little Soldier and the white King guard every square, but the black King is not in check. Stalemate!',hl:['d7','f7','d8','f8']},
+     {pos:'wK g6, wR a8, bK h8',a:1,why:'The Elephant attacks the King along the top row, and the white King guards the escape squares. Checkmate!',hl:['a8'],chk:'h8'}]},
+   {type:'move',goal:'mate',pos:'wK b6, wQ d7, bK a8',say:'Checkmate the black King, but be careful! Some moves trap the King without check, and that is stalemate.'},
+   {type:'move',goal:'mate',pos:'wK f6, wQ g1, bK h8',say:'One more! Find checkmate, and watch out for the stalemate trap.'}]},
+ {id:'opening',title:'Smart first moves',icon:'N',kind:'puzzle',sub:'How to start a game well',
+  intro:'Let us learn some smart tips for the start of a game!',
+  levels:[
+   {type:'move',goal:'good',moves:[],good:['e2e4','d2d4','e2e3','d2d3'],say:'Tip one: put a Soldier in the middle! Move the Soldier in front of your King or your Queen.',why:'Middle Soldiers are best at the start. Try the one in front of your King or your Queen!',done:'Middle Soldiers control the centre of the board and open paths for your other pieces.'},
+   {type:'move',goal:'good',moves:['e2e4','e7e5'],good:['g1f3','b1c3'],say:'Tip two: wake up your Horses! Jump a Horse toward the middle of the board.',why:'Try a Horse, and jump it toward the middle, not the edge.',done:'Horses love the middle, where they can reach lots of squares.'},
+   {type:'move',goal:'good',moves:['e2e4','e7e5','g1f3','b8c6'],good:['f1c4','f1b5','f1e2','f1d3'],say:'Tip three: bring out your Camels too! Move the Camel next to your King onto a slanty line.',why:'Try moving the Camel that stands next to your King.',done:'Your Camel is ready to help, and now there is room to castle.'},
+   {type:'move',goal:'good',moves:['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5'],good:['e1g1'],say:'Tip four: castle early! The squares between your King and the Elephant are empty. Tap the King, then the square two steps to the right.',why:'Castling is the best move here. Tap the King, then the square two steps toward the Elephant.',done:'Your King is safe in the corner, and your Elephant can join the game.'},
+   {type:'quiz',q:'Is the shaded move a good first move?',yes:'Good move',no:'Not so good',done:'You know the smart tips: middle Soldiers first, Horses and Camels out, castle early, and keep the Queen at home at first.',
+    rounds:[
+     {moves:['e2e4'],a:1,why:'A middle Soldier controls the centre and opens paths for the Queen and the Camel.'},
+     {moves:['h2h4'],a:0,why:'A Soldier on the side does not help much. Middle Soldiers are better at the start.'},
+     {moves:['g1f3'],a:1,why:'The Horse jumps toward the middle, where it can reach lots of squares.'},
+     {moves:['b1a3'],a:0,why:'A Horse on the edge can only reach a few squares. Jump toward the middle instead!'},
+     {moves:['e2e4','e7e5','d1h5'],a:0,why:'Bringing the Queen out very early is risky. The other player can chase her around while bringing out their own pieces.'},
+     {moves:['d2d4'],a:1,why:'Another great middle Soldier move. It controls the centre too.'}]}]},
+ {id:'battles',title:'Mini battles',icon:'N',dark:true,kind:'battle',sub:'Small games against the computer',
+  intro:'Now let us play against the computer! You are white and you go first.',
+  levels:[
+   {mode:'race',bot:'baby',pos:'wP a2, wP c2, wP e2, wP g2, bP b7, bP d7, bP f7, bP h7',say:'Soldier battle! Get one of your Soldiers to the other side, or capture all of mine. But do not let my Soldiers reach your side!'},
+   {mode:'race',bot:'baby',pos:'wR a1, wP b2, wP d2, wP f2, wP h2, bP a7, bP c7, bP e7, bP g7',say:'This time an Elephant helps your Soldiers. Same rules: reach the other side, or capture everything!'},
+   {mode:'race',bot:'easy',pos:'wQ d1, bP a7, bP d7, bP h7',say:'Your Queen against three black Soldiers! Capture them all before any of them reaches your side.'},
+   {mode:'race',bot:'easy',pos:'wN b1, wB f1, wP c2, wP d2, wP e2, wP f2, bN g8, bP c7, bP d7, bP e7, bP f7',say:'Your Horse, Camel and Soldiers against my Horse and Soldiers. Reach the other side, or capture everything!'}]},
+ {id:'play',title:'Play a game',icon:'Q',dark:true,kind:'battle',sub:'A real game of chess',
+  levels:[
+   {mode:'game',bot:'easy',pos:'FULL',say:'Time for a real game of chess! You play white and go first. Try to checkmate my King. If you make a mistake, tap Take back.'},
+   {mode:'game',bot:'med',pos:'FULL',say:'Now I will play a little better. Keep your pieces safe and look for checkmate!'}]}
 
 ];
 
+const GROUPS=[['Getting started',['board','pieces']],['How the pieces move',['rook','bishop','queen','king','horse','soldier']],['Capture, check and checkmate',['capture','check','escape','mate']],['Special rules',['castle','enpassant','stalemate']],['Smart play',['opening']],['Play the computer',['battles','play']]];
+const BADGES=[{n:'Board Explorer',ids:['board'],ic:'star'},{n:'Piece Pal',ids:['pieces'],ic:'N'},{n:'Star Collector',ids:['rook','bishop','queen','king','horse','soldier'],ic:'Q'},{n:'Check Detective',ids:['capture','check','escape','mate'],ic:'K'},{n:'Rule Master',ids:['castle','enpassant','stalemate'],ic:'R'},{n:'Smart Starter',ids:['opening'],ic:'N'},{n:'Battle Hero',ids:['battles'],ic:'P'},{n:'Chess Champion',ids:['play'],ic:'B'}];
+const earnedBadges=()=>BADGES.filter(b=>b.ids.every(id=>complete(LESSONS.find(x=>x.id===id)))).map(b=>b.n);
+function report(){
+  try{speechSynthesis.cancel()}catch(e){}
+  $('#home').classList.add('hidden');$('#parent').classList.remove('hidden');window.scrollTo(0,0);
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const max=LESSONS.reduce((a,L)=>a+levelCount(L)*3,0),got=LESSONS.reduce((a,L)=>a+lessonStars(L),0);
+  const done=LESSONS.filter(complete).length,g=st.games;
+  const rows=GROUPS.map(([grp,ids])=>ids.map(id=>{const L=LESSONS.find(x=>x.id===id),d=st.done[id]||[],n=levelCount(L);
+    const lv=Array.from({length:n},(_,i)=>`<span class="lvl" title="Level ${i+1}">${'★'.repeat(d[i]||0)}<i>${'★'.repeat(3-(d[i]||0))}</i></span>`).join(' ');
+    const status=complete(L)?'Finished':d.some(Boolean)||st.plays[id]?'Started':'Not started';
+    return`<tr><td>${esc(L.title)}</td><td>${lv}</td><td class="n">${st.plays[id]||0}</td><td>${status}</td></tr>`}).join('')).join('');
+  const practise=LESSONS.filter(L=>{const d=st.done[L.id]||[];return(st.plays[L.id]||0)>=3&&!complete(L)||d.some(x=>x&&x<3)}).map(L=>{
+    const d=st.done[L.id]||[],weak=d.map((x,i)=>x&&x<3?i+1:0).filter(Boolean);
+    return`<li><b>${esc(L.title)}</b>: ${complete(L)?'finished, but '+(weak.length>1?'levels '+weak.slice(0,-1).join(', ')+' and '+weak[weak.length-1]:'level '+weak[0])+' could earn more stars':`opened ${st.plays[L.id]} times and not finished yet`}</li>`});
+  $('#rep').innerHTML=`<div class="tiles">
+    <div class="tile"><b>${got} / ${max}</b><span>stars earned</span></div>
+    <div class="tile"><b>${done} / ${LESSONS.length}</b><span>lessons finished</span></div>
+    <div class="tile"><b>${earnedBadges().length} / ${BADGES.length}</b><span>badges</span></div>
+    <div class="tile"><b>${g.w} · ${g.d} · ${g.l}</b><span>full games won · drawn · lost</span></div>
+    <div class="tile"><b style="font-size:24px">${st.last?esc(st.last):'Not yet'}</b><span>last played</span></div></div>
+    <h3>Worth practising</h3>${practise.length?`<ul>${practise.join('')}</ul>`:'<p class="note">Nothing stands out yet. Lessons with fewer than three stars on a level, or opened several times without finishing, will show here.</p>'}
+    <h3>Every lesson</h3><table class="stack"><thead><tr><th>Lesson</th><th>Stars per level</th><th>Times opened</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">Progress is saved in this browser on this device only. Clearing the browser's data, or playing on another device, starts afresh.</p>`;
+}
+
 /* ---------- saved progress (this browser only) ---------- */
-let st={done:{},unlock:false,mute:false};
+let st={done:{},unlock:false,mute:false,plays:{},games:{w:0,l:0,d:0},last:''};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem('chessGarden')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('chessGarden',JSON.stringify(st))}catch(e){}};
 const levelCount=L=>L.levels?L.levels.length:1;
@@ -271,32 +389,43 @@ const sfx={cap:()=>tone([392,587,784],.1,'triangle'),move:()=>tone([520],.08,'tr
 function home(){
   try{speechSynthesis.cancel()}catch(e){}
   $('#lesson').classList.add('hidden');$('#home').classList.remove('hidden');$('#ov').classList.add('hidden');
-  $('#map').innerHTML=LESSONS.map((L,i)=>{
-    const open=st.unlock||i===0||complete(LESSONS[i-1]);
+  $('#parent').classList.add('hidden');
+  const earned=earnedBadges();
+  $('#badges').innerHTML='<span>My badges:</span>'+BADGES.map((b,i)=>`<button class="bdg${earned.includes(b.n)?' on':''}" data-b="${i}" aria-label="${b.n}${earned.includes(b.n)?', earned':', not earned yet'}">${b.ic==='star'?STAR.replace('class="st"',''):piece(b.ic)}</button>`).join('');
+  const card=(L,i)=>{
+    const open=st.unlock||i===0||complete(LESSONS[i-1])||lessonStars(L)>0;
     const max=levelCount(L)*3,got=lessonStars(L);
     const icon=L.icon==='star'?STAR.replace('class="st"',''):piece(L.icon,L.dark);
     return`<button class="card" data-id="${L.id}" ${open?'':'disabled'} aria-label="${L.title}${open?'':', locked'}">
       <div class="ic">${icon}</div><h2>${L.title}</h2><small>${open?L.sub:'🔒 Finish the lesson before'}</small>
-      <div class="stars">${'★'.repeat(Math.min(got,max))}<i>${'★'.repeat(Math.max(0,max-got))}</i></div></button>`}).join('');
+      <div class="stars">${'★'.repeat(Math.min(got,max))}<i>${'★'.repeat(Math.max(0,max-got))}</i></div></button>`};
+  $('#map').innerHTML=GROUPS.map(([g,ids])=>`<h3>${g}</h3><div class="grid">${ids.map(id=>{const i=LESSONS.findIndex(x=>x.id===id);return card(LESSONS[i],i)}).join('')}</div>`).join('');
   $('#unlock').textContent=st.unlock?'Lock lessons in order':'Unlock all lessons';
   $('#sound').textContent='Voice: '+(st.mute?'off':'on');
 }
 $('#map').addEventListener('click',e=>{const b=e.target.closest('.card');if(b&&!b.disabled)open(b.dataset.id)});
+$('#badges').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const B_=BADGES[+b.dataset.b];
+  const ok=earnedBadges().includes(B_.n);if(ok)sfx.star();
+  say(ok?`${B_.n}! You earned this badge!`:`${B_.n}. Finish ${B_.ids.map(id=>LESSONS.find(x=>x.id===id).title).join(', ')} to earn this badge.`)});
+$('#report').onclick=report;
+$('#pback').onclick=home;
 $('#unlock').onclick=()=>{st.unlock=!st.unlock;save();home()};
 let armed=false;
 $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Tap again to erase stars';setTimeout(()=>{armed=false;$('#reset').textContent='Reset progress'},3000);return}
-  st.done={};save();armed=false;$('#reset').textContent='Reset progress';home()};
+  st.done={};st.plays={};st.games={w:0,l:0,d:0};st.last='';save();armed=false;$('#reset').textContent='Reset progress';home()};
 $('#sound').onclick=()=>{st.mute=!st.mute;save();home()};
 
 /* ---------- lesson shell ---------- */
 let cur=null;
 function open(id,level){
   const L=LESSONS.find(x=>x.id===id);
+  st.plays[id]=(st.plays[id]||0)+1;st.last=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});save();
   $('#home').classList.add('hidden');$('#lesson').classList.remove('hidden');$('#ov').classList.add('hidden');
   $('#ltitle').textContent=L.title;$('#info').textContent='';
   if(id==='board')boardLesson(L);
   else if(id==='pieces')piecesLesson(L);
   else if(L.kind==='puzzle')puzzle(L,level||0);
+  else if(L.kind==='battle')battle(L,level||0);
   else starGame(L,level||0);
   window.scrollTo(0,0);
 }
@@ -316,9 +445,11 @@ function drawBoard(cell){
 }
 const flash=(el,c)=>{el.classList.remove('ok','no');void el.offsetWidth;el.classList.add(c)};
 function finish(L,i,stars,msg){
-  const d=st.done[L.id]=st.done[L.id]||[];d[i]=Math.max(d[i]||0,stars);save();
+  const had=earnedBadges();const d=st.done[L.id]=st.done[L.id]||[];d[i]=Math.max(d[i]||0,stars);save();
+  const nb=earnedBadges().filter(b=>!had.includes(b));if(nb.length)msg+=` You earned a new badge: ${nb.join(' and ')}!`;
   sfx.win();confetti();
   const lastLevel=i>=levelCount(L)-1,li=LESSONS.indexOf(L),nextL=LESSONS[li+1];
+  $('#wretry').style.display='';
   $('#wstars').innerHTML='★'.repeat(stars)+'<i>'+'★'.repeat(3-stars)+'</i>';
   $('#wmsg').textContent=msg;
   $('#wt').textContent=stars===3?'Amazing!':'Well done!';
@@ -492,7 +623,7 @@ function pseudo(B,f){
   }else{
     const d=pc.col==='w'?-1:1,start=pc.col==='w'?6:1;
     if(inB(r+d,c)&&!B[(r+d)*8+c]){out.push((r+d)*8+c);if(r===start&&!B[(r+2*d)*8+c])out.push((r+2*d)*8+c)}
-    for(const dc of[-1,1]){const y=r+d,x=c+dc;if(inB(y,x)&&B[y*8+x]&&B[y*8+x].col!==pc.col)out.push(y*8+x)}
+    for(const dc of[-1,1]){const y=r+d,x=c+dc;if(inB(y,x)&&((B[y*8+x]&&B[y*8+x].col!==pc.col)||(!B[y*8+x]&&B.ep===y*8+x&&B.epc===pc.col)))out.push(y*8+x)}
   }
   return out;
 }
@@ -500,17 +631,36 @@ function attackers(B,k,by){
   const out=[];
   for(const f in B){const pc=B[f];if(pc.col!==by)continue;const i=+f;
     if(pc.t==='P'){const d=by==='w'?-1:1;if((i>>3)+d===(k>>3)&&Math.abs((i&7)-(k&7))===1)out.push(i)}
-    else{const t=B[k];const tmp=Object.assign({},B);tmp[k]={col:by==='w'?'b':'w',t:'X'};if(pseudo(tmp,i).includes(k))out.push(i);void t}}
+    else if(pseudo(B,i).includes(k))out.push(i)}
   return out;
 }
-const kingOf=(B,col)=>+Object.keys(B).find(f=>B[f].col===col&&B[f].t==='K');
-const inCheck=(B,col)=>attackers(B,kingOf(B,col),col==='w'?'b':'w').length>0;
-function doMove(B,f,t){const n=Object.assign({},B);n[t]=n[f];delete n[f];if(n[t].t==='P'&&((t>>3)===0||(t>>3)===7))n[t]={col:n[t].col,t:'Q'};return n}
-const legalFrom=(B,f)=>pseudo(B,f).filter(t=>!inCheck(doMove(B,f,t),B[f].col));
+const kingOf=(B,col)=>{const f=Object.keys(B).find(f=>B[f].col===col&&B[f].t==='K');return f===undefined?-1:+f};
+const inCheck=(B,col)=>{const k=kingOf(B,col);return k>=0&&attackers(B,k,col==='w'?'b':'w').length>0};
+function doMove(B,f,t){
+  const n=Object.assign({},B),pc=B[f];
+  if(pc.t==='P'&&!B[t]&&B.ep===t&&B.epc===pc.col)delete n[t+(pc.col==='w'?8:-8)];
+  n[t]=Object.assign({},pc,{m:1});delete n[f];
+  if(pc.t==='K'&&Math.abs(t-f)===2){const rf=t>f?f+3:f-4,rt=t>f?f+1:f-1;n[rt]=Object.assign({},n[rf],{m:1});delete n[rf]}
+  if(pc.t==='P'&&((t>>3)===0||(t>>3)===7))n[t]={col:pc.col,t:'Q',m:1};
+  if(pc.t==='P'&&Math.abs(t-f)===16){Object.defineProperty(n,'ep',{value:(f+t)/2});Object.defineProperty(n,'epc',{value:pc.col==='w'?'b':'w'})}
+  return n;
+}
+function castles(B,f){
+  const pc=B[f];if(!pc||pc.t!=='K'||pc.m||f!==(pc.col==='w'?60:4))return[];
+  const opp=pc.col==='w'?'b':'w';if(attackers(B,f,opp).length)return[];
+  const out=[];
+  for(const[rf,path,pass,to]of[[f+3,[f+1,f+2],[f+1,f+2],f+2],[f-4,[f-1,f-2,f-3],[f-1,f-2],f-2]]){
+    const r=B[rf];if(!r||r.t!=='R'||r.col!==pc.col||r.m)continue;
+    if(path.some(k=>B[k])||pass.some(k=>attackers(B,k,opp).length))continue;out.push(to)}
+  return out;
+}
+const legalFrom=(B,f)=>pseudo(B,f).filter(t=>!inCheck(doMove(B,f,t),B[f].col)).concat(castles(B,f));
 const allLegal=(B,col)=>Object.keys(B).filter(f=>B[f].col===col).flatMap(f=>legalFrom(B,+f).map(t=>[+f,t]));
 const isMate=(B,col)=>inCheck(B,col)&&allLegal(B,col).length===0;
 const GOAL={check:B=>inCheck(B,'b'),escape:B=>!inCheck(B,'w'),mate:B=>isMate(B,'b')};
 
+function fromMoves(ms){let B=parsePos(FULL),last=[];for(const m of ms){const f=sqi(m.slice(0,2)),t=sqi(m.slice(2,4));B=doMove(B,f,t);last=[f,t]}return[B,last]}
+const samePos=(a,b)=>{const ka=Object.keys(a),kb=Object.keys(b);return ka.length===kb.length&&ka.every(k=>b[k]&&b[k].t===a[k].t&&b[k].col===a[k].col)};
 function drawPos(B,extra){
   drawBoard((r,c)=>{const k=r*8+c,pc=B[k],x=extra(k)||{};
     let html=pc?piece(pc.t,pc.col==='b'):'';if(x.dot)html+=pc?'<span class="ring"></span>':'<span class="dot"></span>';
@@ -521,46 +671,50 @@ function puzzle(L,li){
   return lv.type==='quiz'?quizLevel(L,li,lv):moveLevel(L,li,lv);
 }
 function quizLevel(L,li,lv){
-  let k=0,miss=0,B,locked=false,shown=[];
+  let k=0,miss=0,B,locked=false,shown=[],qLast=[];
   const draw=()=>{
-    const wk=kingOf(B,'w');
-    drawPos(B,i=>({cls:(shown.includes(i)?'hint ':'')+(i===wk&&shown.length?'chk':'')}));
-    $('#area').insertAdjacentHTML('beforeend','<div class="yn"><button class="btn big" data-a="1">Yes, check!</button><button class="btn big alt" data-a="0">No, safe</button></div>');
+    const q=lv.rounds[k],ck=q.hl?(q.chk?sqi(q.chk):-1):kingOf(B,'w');
+    drawPos(B,i=>({cls:(qLast.includes(i)?'last ':'')+(shown.includes(i)?'hint ':'')+(i===ck&&shown.length?'chk':'')}));
+    $('#area').insertAdjacentHTML('beforeend',`<div class="yn"><button class="btn big" data-a="1">${lv.yes||'Yes, check!'}</button><button class="btn big alt" data-a="0">${lv.no||'No, safe'}</button></div>`);
     $('#info').textContent=`Level ${li+1} of ${L.levels.length}   ·   Question ${k+1} of ${lv.rounds.length}`;
   };
-  const ask=first=>{B=parsePos(lv.rounds[k].pos);shown=[];locked=false;draw();
-    say((first?L.intro+' ':'')+'Is the white King in check? Tap yes or no.')};
+  const ask=first=>{const q0=lv.rounds[k];if(q0.moves)[B,qLast]=fromMoves(q0.moves);else{B=parsePos(q0.pos);qLast=[]}shown=[];locked=false;draw();
+    say((first?L.intro+' ':'')+(lv.q?lv.q+' Tap '+(lv.yes||'yes')+' or '+(lv.no||'no')+'.':'Is the white King in check? Tap yes or no.'))};
   const game={
     answer(a){
       if(locked)return;const q=lv.rounds[k];
-      shown=attackers(B,kingOf(B,'w'),'b');
+      shown=q.hl?q.hl.map(sqi):lv.q?[]:attackers(B,kingOf(B,'w'),'b');
       if(a!==q.a){miss++;sfx.bad();draw();say('Let us look again. '+q.why);return}
-      locked=true;sfx.ok();draw();say((a?'Yes! ':'Right! ')+q.why);
+      locked=true;sfx.ok();draw();say((lv.q?'Correct! ':a?'Yes! ':'Right! ')+q.why);
       setTimeout(()=>{if(cur!==game)return;k++;
-        if(k>=lv.rounds.length)finish(L,li,miss<=1?3:miss<=3?2:1,'You can spot check! A King is in check when an enemy piece can reach him in one move.');
+        if(k>=lv.rounds.length)finish(L,li,miss<=1?3:miss<=3?2:1,lv.done||'You can spot check! A King is in check when an enemy piece can reach him in one move.');
         else ask(false)},Math.max(3200,q.why.length*70));
     },
-    tap(){say('Look at each black piece. Can it reach the white King in one move? Then tap yes or no.')},
-    hint(){say('Look at each black piece. Can it reach the white King in one move? Then tap yes or no.')}
+    tap(){game.hint()},
+    hint(){const q=lv.rounds[k];if(lv.q){shown=(q.hl||[]).map(sqi);draw();say(q.hl?'Look at the glowing squares. '+lv.q:'Remember the tips: middle Soldiers, Horses and Camels toward the middle, castle early, and keep the Queen at home at first.')}else say('Look at each black piece. Can it reach the white King in one move? Then tap yes or no.')}
   };
   cur=game;ask(li===0);
 }
 function moveLevel(L,li,lv){
-  let B=parsePos(lv.pos),sel=null,busy=false,tries=0,hintStage=0;
-  const goal=GOAL[lv.goal];
+  let B=lv.moves?fromMoves(lv.moves)[0]:parsePos(lv.pos),sel=null,busy=false,tries=0,hintStage=0;
+  if(lv.ep){Object.defineProperty(B,'ep',{value:sqi(lv.ep)});Object.defineProperty(B,'epc',{value:'w'})}
+  let lastSq=lv.moves?fromMoves(lv.moves)[1]:(lv.last||[]).map(sqi);
+  const goodB=(lv.good||[]).map(m=>doMove(B,sqi(m.slice(0,2)),sqi(m.slice(2,4))));
+  const goal=lv.goal==='good'?(nb=>goodB.some(g=>samePos(g,nb))):lv.goal==='ep'?(nb=>{const k=sqi(lv.ep);return !!nb[k]&&nb[k].col==='w'&&!nb[k+8]}):lv.goal==='castle'?(nb=>(nb[62]&&nb[62].t==='K'&&nb[61]&&nb[61].t==='R')||(nb[58]&&nb[58].t==='K'&&nb[59]&&nb[59].t==='R')):GOAL[lv.goal];
   const sols=allLegal(B,'w').filter(([f,t])=>goal(doMove(B,f,t)));
   const draw=()=>{
     const wk=kingOf(B,'w'),bk=kingOf(B,'b'),chkW=inCheck(B,'w'),chkB=inCheck(B,'b');
     const dots=sel!==null?legalFrom(B,sel):[];const s=sols[0];
     drawPos(B,i=>{let cls='';
+      if(lastSq.includes(i))cls+='last ';
       if(i===sel)cls+='sel ';
       if((i===wk&&chkW)||(i===bk&&chkB))cls+='chk ';
       if(s&&((hintStage>=1&&i===s[0])||(hintStage>=2&&i===s[1])))cls+='hint';
       return{cls,dot:dots.includes(i)}});
     $('#info').textContent=`Level ${li+1} of ${L.levels.length}${lv.goal==='mate'?'   ·   Mate in one move':''}`;
   };
-  const wrong=(msg,f,t)=>{busy=true;tries++;sfx.bad();const keep=B;B=doMove(B,f,t);sel=null;draw();say(msg);
-    setTimeout(()=>{if(cur!==game)return;B=keep;busy=false;draw()},2600)};
+  const wrong=(msg,f,t)=>{busy=true;tries++;sfx.bad();const keep=B,ls=lastSq;B=doMove(B,f,t);lastSq=[f,t];sel=null;draw();say(msg);
+    setTimeout(()=>{if(cur!==game)return;B=keep;lastSq=ls;busy=false;draw()},Math.max(2600,msg.length*65))};
   const game={
     tap(r,c,el){
       if(busy)return;const k=r*8+c,pc=B[k];
@@ -571,11 +725,14 @@ function moveLevel(L,li,lv){
       if(!legalFrom(B,sel).includes(k)){sfx.bad();flash(el,'no');
         say(pseudo(B,sel).includes(k)?'Not there! Your King would still be in danger.':'It cannot go there. Tap one of the grey dots.');return}
       const nb=doMove(B,sel,k);
-      if(goal(nb)){busy=true;B=nb;sel=null;sfx.win();draw();
+      if(goal(nb)){busy=true;B=nb;lastSq=[sel,k];sel=null;sfx.win();draw();
         const sc=tries+hintStage===0?3:tries+hintStage<=2?2:1;
-        const msg=lv.goal==='mate'?'Checkmate! The black King is trapped. You win!':lv.goal==='check'?'Check! Your piece is attacking the black King.':'Phew! Your King is safe now.';
+        const msg={mate:'Checkmate! The black King is trapped. You win!',check:'Check! Your piece is attacking the black King.',escape:'Phew! Your King is safe now.',castle:'Great castling! Your King is tucked away safely behind his Soldiers.',ep:'En passant! You caught the Soldier that tried to sneak past.',good:'Smart move!'}[lv.goal];
         setTimeout(()=>finish(L,li,sc,msg+(lv.done?' '+lv.done:'')),900);return}
-      if(lv.goal==='mate')wrong(inCheck(nb,'b')?'That is check, but the black King can still escape. Look for checkmate!':'Not quite. Find the move that traps the black King!',sel,k);
+      if(lv.goal==='mate')wrong(inCheck(nb,'b')?'That is check, but the black King can still escape. Look for checkmate!':!allLegal(nb,'b').length?'Oh no, that is stalemate! The black King is not in check, but he cannot move, so it is a draw. Try another move!':'Not quite. Find the move that traps the black King!',sel,k);
+      else if(lv.goal==='castle')wrong('That is a normal move. To castle, tap the King, then the square two steps toward the Elephant.',sel,k);
+      else if(lv.goal==='good')wrong(lv.why,sel,k);
+      else if(lv.goal==='ep')wrong('Try capturing the black Soldier that just jumped two squares. Move diagonally behind it!',sel,k);
       else wrong('That move does not attack the black King. Try again!',sel,k);
     },
     hint(){
@@ -585,6 +742,111 @@ function moveLevel(L,li,lv){
     }
   };
   cur=game;draw();say((li===0?L.intro+' ':'')+lv.say);
+}
+
+/* ---------- phase 4: mini battles and full games against a gentle computer ---------- */
+const VAL={P:1,N:3,B:3,R:5,Q:9,K:0};
+const FULL=(()=>{const back='RNBQKBNR',f='abcdefgh',o=[];for(let i=0;i<8;i++){o.push('w'+back[i]+' '+f[i]+'1','wP '+f[i]+'2','bP '+f[i]+'7','b'+back[i]+' '+f[i]+'8')}return o.join(', ')})();
+function applyM(B,f,t,mode){const pc=B[f];const n=doMove(B,f,t);const w=mode==='race'&&pc.t==='P'&&((t>>3)===0||(t>>3)===7)?pc.col:null;return[n,w]}
+function result(B,mode,toMove){
+  const pcs=Object.values(B);
+  if(mode==='race'){
+    if(!pcs.some(p=>p.col==='b'))return'w';
+    if(!pcs.some(p=>p.col==='w'))return'b';
+    if(!allLegal(B,toMove).length)return'draw';
+    return null;
+  }
+  if(!allLegal(B,toMove).length)return inCheck(B,toMove)?(toMove==='w'?'b':'w'):'draw';
+  if(pcs.length===2)return'draw';
+  return null;
+}
+function evalB(B,col,mode){
+  let s=0;for(const f in B){const p=B[f];let v=VAL[p.t];
+    if(mode==='race'&&p.t==='P'){const d=p.col==='w'?(f>>3):7-(f>>3);v+=.1*2**(6-Math.min(6,d))}
+    else if(p.t!=='K'){const r=f>>3,c=f&7;v+=.04*(3.5-Math.abs(3.5-c))+.03*(3.5-Math.abs(3.5-r))}
+    s+=p.col===col?v:-v}
+  return s;
+}
+function search(B,col,mode,depth,alpha,beta){
+  const opp=col==='w'?'b':'w',ms=allLegal(B,col);
+  if(!ms.length)return mode==='game'?(inCheck(B,col)?-1000:0):(Object.values(B).some(p=>p.col===col)?0:-1000);
+  if(depth===0)return evalB(B,col,mode);
+  let best=-Infinity;
+  for(const[f,t]of ms){const[n,w]=applyM(B,f,t,mode);
+    const s=w===col||(mode==='race'&&!Object.values(n).some(p=>p.col===opp))?1000+depth:-search(n,opp,mode,depth-1,-beta,-alpha);
+    if(s>best)best=s;if(s>alpha)alpha=s;if(alpha>=beta)break}
+  return best;
+}
+function pickMove(B,col,mode,level){
+  const ms=allLegal(B,col);if(!ms.length)return null;
+  const opp=col==='w'?'b':'w';
+  for(const[f,t]of ms){const[n,w]=applyM(B,f,t,mode);if(w===col||(mode==='game'&&isMate(n,opp))||(mode==='race'&&!Object.values(n).some(p=>p.col===opp)))return[f,t]}
+  if(Math.random()<({baby:.65,easy:.4}[level]||0))return ms[rnd(ms.length)];
+  let best=null,bs=-Infinity;
+  for(const[f,t]of ms){const[n]=applyM(B,f,t,mode);
+    const s=(level!=='med'?evalB(n,col,mode):-search(n,opp,mode,mode==='race'?2:1,-Infinity,Infinity))+Math.random()*(level!=='med'?.6:.3);
+    if(s>bs){bs=s;best=[f,t]}}
+  return best;
+}
+function battle(L,li){
+  const lv=L.levels[li],mode=lv.mode;
+  let B=parsePos(lv.pos==='FULL'?FULL:lv.pos),sel=null,busy=false,last=[],hist=[],hint=null,plies=0,over=false;
+  const draw=(status)=>{
+    const wk=kingOf(B,'w'),bk=kingOf(B,'b'),dots=sel!==null?legalFrom(B,sel):[];
+    drawPos(B,i=>{let cls='';if(last.includes(i))cls+='last ';if(i===sel)cls+='sel ';
+      if((i===wk&&inCheck(B,'w'))||(i===bk&&inCheck(B,'b')))cls+='chk ';if(hint&&hint.includes(i))cls+='hint';
+      return{cls,dot:dots.includes(i)}});
+    const mine=Object.values(B),lostB=16-mine.filter(p=>p.col==='b').length;
+    $('#info').textContent=`${L.levels.length>1?'Level '+(li+1)+' of '+L.levels.length+'   ·   ':''}${status||(busy?'Computer is thinking...':'Your turn')}`;
+    $('#area').insertAdjacentHTML('beforeend',`<div class="yn"><button class="btn" id="undo" ${hist.length&&!busy&&!over?'':'disabled'}>Take back</button><button class="btn" id="restart">Start again</button></div>`);
+    $('#undo').onclick=()=>{if(busy||!hist.length)return;B=hist.pop();last=[];sel=null;hint=null;plies=Math.max(0,plies-2);sfx.move();draw();say('Okay, let us try that again. Your turn!')};
+    $('#restart').onclick=()=>{busy=true;battle(L,li)};
+    void lostB;
+  };
+  const end=r=>{over=true;busy=true;draw('Game over');
+    if(mode==='game'){st.games[r==='w'?'w':r==='draw'?'d':'l']++;save()}
+    setTimeout(()=>{if(cur!==game)return;
+      if(r==='w')finish(L,li,3,mode==='race'?'You won the battle! Well played!':'Checkmate! You beat the computer. You are a real chess player!');
+      else if(r==='draw')finish(L,li,1,mode==='race'?'No more moves, so it is a draw. Nobody wins this time.':'It is a draw. Nobody wins this time. Try again to win!');
+      else lose(L,li,mode==='race'?'The computer won this battle. Every chess player loses sometimes. Let us try again!':'Checkmate! The computer won this time. Every chess player loses sometimes. Let us try again!')},900)};
+  const botTurn=()=>{
+    busy=true;draw();
+    setTimeout(()=>{if(cur!==game)return;
+      const m=pickMove(B,'b',mode,lv.bot);
+      if(!m){end(result(B,mode,'b')||'draw');return}
+      const cap=B[m[1]];const[n,w]=applyM(B,m[0],m[1],mode);B=n;last=m;plies++;busy=false;
+      if(w==='b'){sfx.bad();end('b');return}
+      const r=result(B,mode,'w');if(r){end(r);return}
+      if(mode==='game'&&plies>=200){end('draw');return}
+      if(inCheck(B,'w')){sfx.bad();say('Check! Your King is in danger. Save him!')}
+      else if(cap){sfx.cap();say(`I captured your ${NAMES[cap.t]}!`)}
+      else sfx.move();
+      draw();
+    },650);
+  };
+  const game={
+    tap(r,c,el){
+      if(busy)return;const k=r*8+c,pc=B[k];hint=null;
+      if(pc&&pc.col==='w'){if(!legalFrom(B,k).length){sfx.bad();flash(el,'no');say(inCheck(B,'w')?'That piece cannot save your King. Try another one!':`The ${NAMES[pc.t]} has no moves right now.`);return}
+        sel=k;sfx.move();draw();return}
+      if(sel===null){sfx.bad();flash(el,'no');say(pc?'You play the white pieces. Tap one of yours!':'Tap one of your white pieces first.');return}
+      if(!legalFrom(B,sel).includes(k)){sfx.bad();flash(el,'no');say(pseudo(B,sel).includes(k)?'Not there! Your King would be in danger.':'It cannot go there. Tap a grey dot.');return}
+      hist.push(B);const cap=B[k];const[n,w]=applyM(B,sel,k,mode);B=n;last=[sel,k];sel=null;plies++;
+      if(w==='w'){sfx.star();end('w');return}
+      const res=result(B,mode,'b');if(res){end(res);return}
+      if(inCheck(B,'b'))say('Check!');else if(cap)say(`You captured my ${NAMES[cap.t]}!`);
+      cap?sfx.cap():sfx.move();
+      botTurn();
+    },
+    hint(){if(busy)return;const m=pickMove(B,'w',mode,'med');if(!m)return;hint=m;sel=null;draw();say(`Here is an idea: move the glowing ${NAMES[B[m[0]].t]} to the other glowing square.`)}
+  };
+  cur=game;draw();say((li===0&&L.intro?L.intro+' ':'')+lv.say);
+}
+function lose(L,li,msg){
+  sfx.bad();
+  $('#wstars').innerHTML='<i>★★★</i>';$('#wmsg').textContent=msg;$('#wt').textContent='Good try!';
+  $('#wnext').textContent='Try again';$('#wnext').onclick=()=>open(L.id,li);$('#wretry').style.display='none';
+  $('#ov').classList.remove('hidden');$('#wnext').focus();say(msg);
 }
 
 try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
